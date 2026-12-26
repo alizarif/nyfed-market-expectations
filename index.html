@@ -1099,8 +1099,7 @@ function haChart(node,rows,opts={}){
  const Y=(v,a,u)=>B-(haScaleVal(v,u)-ranges[a][0])/(ranges[a][1]-ranges[a][0])*(B-T);
  const line=(x,y,x2,y2,c,more='')=>`<path d="M${x} ${y}L${x2} ${y2}" stroke="${c}" ${more}/>`;
  const label=(x,y,s,anchor='middle',c='#405963',weight=400)=>`<text x="${x}" y="${y}" font-family="Arial,sans-serif" font-size="12" font-weight="${weight}" fill="${c}" text-anchor="${anchor}">${esc(s)}</text>`;
- let svg=`<svg xmlns="http://www.w3.org/2000/svg" aria-label="${esc(rows.map(r=>r.name).join(' versus '))}" role="img" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" id="${prefix}svg" style="background:white"><meta name="description" content="Compare New York Fed survey results across time and respondent panels. Explore communication ratings, forecasts, questionnaires and results from 2011 to 2026.">
-<title>${esc(opts.title||rows[0].s.label)} · ${esc(haRange(ds))}</title>`;
+ let svg=`<svg xmlns="http://www.w3.org/2000/svg" aria-label="${esc(rows.map(r=>r.name).join(' versus '))}" role="img" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" id="${prefix}svg" style="background:white"><title>${esc(opts.title||rows[0].s.label)} · ${esc(haRange(ds))}</title>`;
  for(let j=0;j<=4;j++){const y=B-j*(B-T)/4;svg+=line(L,y,R,y,'#d7e3e1')}
  for(const a of axes){
  const [lo,hi]=ranges[a],u=sets[a][0].unit,right=a==='R',shade=full?haColor[sets[a][0].i]:'#405963';
