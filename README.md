@@ -4,6 +4,13 @@
 
 This independent dashboard brings together the New York Fed’s Survey of Primary Dealers, Survey of Market Participants and Survey of Market Expectations. The archive is a snapshot dated 25 December 2026. October 2026 is the latest cycle with results. December 2026 has a questionnaire only.
 
+## Results by question
+
+Open [About → Questionnaires](https://alizarif.github.io/nyfed-market-expectations/#questionnaire) and choose a survey. Each of the 5,077 question cards has a **Results & trend** button. Find the published answer, select a comparable measure where available, and change the survey date to inspect previous releases. When a question has no comparable time series, the dashboard shows its published results and a history of related questions. December 2026 has questions only in this archive.
+
+- [Fed communication rating](https://alizarif.github.io/nyfed-market-expectations/#rating) shows the grades, mean, panel comparisons and explanations when published.
+- [Chair’s press conference](https://alizarif.github.io/nyfed-market-expectations/#press) covers 153 New York Fed summaries across 89 survey dates. They describe expectations collected before the press conference. Choose a topic or search for a phrase, then select a year to inspect the matching releases. Each match counts one summary. Two panels often published separate summaries for the same meeting through 2024. The counts do not measure respondent shares.
+
 ## Reading the communication history
 
 The [Trends view](https://alizarif.github.io/nyfed-market-expectations/#trends) opens with the Fed communication rating. It is the weighted mean of grades from 1 to 5 using published response counts. Select a point or move the date slider to inspect a survey. Missing ratings are left blank.
