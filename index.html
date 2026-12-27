@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Compare New York Fed survey results across time and respondent panels. Explore communication ratings, forecasts, questionnaires and results from 2011 to 2026.">
-<title>Market expectations · New York Fed surveys · V2.2</title>
+<title>Market expectations · New York Fed surveys · V2.2.1</title>
 <style>
 :root{--ink:#102e39;--teal:#00756b;--muted:#516970;--clay:#b94829;--blue:#46639a;--line:#d6e0de;--bg:#f4f6f3;--pale:#e1f1ec;--serif:Georgia,'Times New Roman',serif}
 *{box-sizing:border-box}html{background:var(--bg)}body{font:15px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);margin:0;font-variant-numeric:tabular-nums}a,summary{color:var(--teal);text-underline-offset:3px;cursor:pointer}a:hover{text-decoration-thickness:2px}button,input,select{font:inherit;font-size:14px;border:1px solid #c9d6d3;border-radius:7px;padding:8px 12px;color:var(--ink);background:white;min-width:0;max-width:100%}button,select{cursor:pointer}button{font-weight:550;color:var(--teal)}button:hover{border-color:var(--teal);background:#f1faf6}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #ce762f;outline-offset:3px}
@@ -68,7 +68,7 @@ a.source{font-size:13px;font-weight:540;white-space:nowrap}table{width:100%;bord
 
 </style></head>
 <body><header><div class="wrap"><div class="mast">
-<div class="brand"><svg width="49" height="42" viewBox="0 0 49 42" aria-hidden="true"><path d="M1 34H48M1 22H48M1 10H48" stroke="#39616b"/><path d="M3 32L17 19L30 24L45 6" stroke="#82ddc5" fill="none" stroke-width="2.5"/><g fill="#e1fff4"><circle cx="3" cy="32" r="3"/><circle cx="17" cy="19" r="3"/><circle cx="30" cy="24" r="3"/><circle cx="45" cy="6" r="3"/></g></svg><div><div class="caps">New York Fed surveys &nbsp; / &nbsp; 2011–2026 &nbsp; / &nbsp; V2.2</div><strong>Market expectations</strong></div></div>
+<div class="brand"><svg width="49" height="42" viewBox="0 0 49 42" aria-hidden="true"><path d="M1 34H48M1 22H48M1 10H48" stroke="#39616b"/><path d="M3 32L17 19L30 24L45 6" stroke="#82ddc5" fill="none" stroke-width="2.5"/><g fill="#e1fff4"><circle cx="3" cy="32" r="3"/><circle cx="17" cy="19" r="3"/><circle cx="30" cy="24" r="3"/><circle cx="45" cy="6" r="3"/></g></svg><div><div class="caps">New York Fed surveys &nbsp; / &nbsp; 2011–2026 &nbsp; / &nbsp; V2.2.1</div><strong>Market expectations</strong></div></div>
 <div class="actions"><a href="https://github.com/alizarif/nyfed-market-expectations" target="_blank" rel="noopener">GitHub ↗</a><a id="fReport" download="Question-frequency.pdf">Frequency report ↓</a><a id="report" download="NYFed-Survey-Report.pdf">Survey report ↓</a></div>
 </div><nav id="nav" aria-label="Main"></nav></div></header>
 <nav id="haSub" aria-label="Sections" hidden></nav><main class="wrap" id="app"><p>Loading survey data…</p><noscript>Open this file in a browser with JavaScript enabled.</noscript></main>
@@ -574,6 +574,10 @@ function sourceLink(cycle,group,kind,page){
  return `<a class="source" data-file="${f.id}" data-p="${page||''}" target="_blank" rel="noopener" href="${esc(makeHref(f,page))}" title="${esc(f.month+' '+f.year+' · '+f.survey+' · '+kind)}">${kind==='Data'?'Workbook':kind}${page?' · p. '+page:''} ↗</a>`
 }
 
+function saveSurveyTable(name,rows){
+ const width=rows[0].length;
+ csvDownload(name,rows.map(r=>r.length===width?r:r.concat(Array(width-r.length).fill(''))))
+}
 function csvDownload(name,rows){
  const text=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
  const url=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/csv;charset=utf-8'}));let a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000)
@@ -902,7 +906,9 @@ function rPage(pr={}){
  <button id="rcsv" class="compact">Selection ↓ CSV</button></div><div id="rtables"></div></div>`;
  changeForm(f,reports,id=>rPage({id}));
  function render(){
- const qs=question?qq.filter(r=>matchNum(question,r.num)):[];
+ const exact=question?qq.filter(r=>r.num===question):[];
+ const qs=exact.length?exact:question?qq.filter(r=>matchNum(question,r.num)):[];
+ const linked=new Set(qs.flatMap(r=>qaItems.get(qaKey(q,qq.indexOf(r)))?.m.tables||[]));
  el('#rprompt').innerHTML=qs.map(r=>`<p class="sub">${goform(q,qq.indexOf(r))} &nbsp; ${esc(r.text)}</p><div class="zline spaced">${qaButton(q,qq.indexOf(r))}<small>${esc(qaPreview(qaItems.get(qaKey(q,qq.indexOf(r)))))}</small></div>`).join('');
  const panel=el('#rtables'),needle=x=>!question||matchNum(x,question);
  if(tab==='audit'){
@@ -911,13 +917,13 @@ function rPage(pr={}){
  bind('[data-series]',btn=>visit('explore',{cycle:f.cycle,group:({SPD:'Dealer',SMP:'Participant'}[m.panel]||m.panel),tag:btn.dataset.series}));
  el('#rcsv').onclick=()=>csvDownload(f.cycle+'-'+f.survey+'-checks.csv',[['cycle','survey','workbook',...auditKeys],...ls.map(r=>[f.cycle,f.survey,ORIGINAL[b.id],...r])]);return
  }
- const sel=ts.filter(t=>needle(t.num)&&(!stage||(stage==='review'?t.review:t.stage===stage))&&hits([t.num,t.title,t.rows,qq.find(r=>matchNum(r.num,t.num))?.family],query));
+ const sel=ts.filter((t,i)=>(linked.size?linked.has(i):needle(t.num))&&(!stage||(stage==='review'?t.review:t.stage===stage))&&hits([t.num,t.title,t.rows,qq.find(r=>matchNum(r.num,t.num))?.family],query));
  panel.innerHTML=`<p class="sub">${sel.length} of ${ts.length} extracted tables. Verify labels, units and any quoted values on the original pages. Narrative answers, charts and some complex tables may appear only in the PDF.</p>`+
  (sel.map(t=>`<section class="ztab"><div class="row"><div class="zline"><span class="znum">Q${esc(t.num)}</span>${t.stage==='update'?'<span class="zbadge Recurring">Update</span>':''}<span class="note">${esc(t.unit)}</span></div><div class="zline">${b&&cs.some(r=>matchNum(t.num,r[2]))&&t.stage!=='update'?`<button class="inline" data-xresult="${f.id}" data-xq="${esc(t.num)}">Check in Excel →</button>`:''}${readerBtn(f,t.page,'Page text')}${source(f,t.page)}</div></div>
  <h3>${esc(t.title||qq.find(r=>matchNum(t.num,r.num))?.family||'Reported results')}</h3>
  ${t.review?`<span class="znote">${esc(t.review.replaceAll('; ','. '))}</span>`:''}
  ${table(t.h?t.rows[0].map(esc):t.rows[0].map((x,i)=>i?'Column '+(i+1):'Statistic'),t.rows.slice(t.h).map(r=>r.map(esc)))}</section>`).join('')||`<div class="lead">${qs.some(r=>qaText(qaItems.get(qaKey(q,qq.indexOf(r)))))?'This question has written responses. Select Results &amp; trend above to read them.':'No matching table in this selection. Open '+source(f)+' or clear the filters.'}</div>`);
- el('#rcsv').onclick=()=>csvDownload(f.cycle+'-'+f.survey+'-tables.csv',[['meeting','survey','page','question','title','stage','unit_hint','review','row_type',...Array.from({length:Math.max(1,...sel.map(t=>t.rows[0].length))},(_,j)=>'column_'+(j+1))],...sel.flatMap(t=>t.rows.map((r,j)=>[f.cycle,f.survey,t.page,t.num,t.title,t.stage,t.unit,t.review,j<t.h?'header':'data',...r]))])
+ el('#rcsv').onclick=()=>saveSurveyTable(f.cycle+'-'+f.survey+'-tables.csv',[['meeting','survey','page','question','title','stage','unit_hint','review','row_type',...Array.from({length:Math.max(1,...sel.flatMap(t=>t.rows.map(r=>r.length)))},(_,j)=>'column_'+(j+1))],...sel.flatMap(t=>t.rows.map((r,j)=>[f.cycle,f.survey,t.page,t.num,t.title,t.stage,t.unit,t.review,j<t.h?'header':'data',...r]))])
  }
  function selectMode(){stage='';el('#rstage').innerHTML=optlist(tab==='tables'?[['','All tables'],['original','Initial survey'],['update','Follow-up'],['review','Review flagged']]:[['','All entries'],...Object.entries(audStatus)],'');render()}
  el('#rq').onchange=e=>{question=e.target.value;render()};
@@ -1417,7 +1423,7 @@ function qaProfiles(a){
 function qaProfile(a,ls){
  if(!ls.length)return '';
  return `<section class="panel qaProfile"><div class="eyebrow">Within this survey &nbsp; / &nbsp; ${fmtDate(a.f.cycle)}</div><h2>Reported values</h2>
- <label class="qaSelect">Table row<select id="qaProfileSelect">${ls.map((x,j)=>option(j,esc(x.label),0)).join('')}</select></label>
+ <label class="qaSelect">Table row<select id="qaProfileSelect">${ls.map((x,j)=>option(j,x.label,0)).join('')}</select></label>
  <div id="qaVisual"></div><p class="qaMeta">Bars compare the printed columns in this release. No matching multi-date series was identified for this question. Use the history to inspect related releases.</p></section>`
 }
 function qaBindProfile(ls){
@@ -1543,7 +1549,7 @@ function qaRatings(a){
 }
 function qaChartPanel(a,measures){
  return `<section class="panel qaTrend hprimary"><div class="row"><h2>${measures[0].size>1?'Trend across surveys':'Reported observation'}</h2><div class="zline" id="qaCount"></div></div>
- <label class="qaSelect">Measure<select id="qaVar">${measures.map(s=>option(esc(s.id),esc(s.label+(s.detail?' · '+s.detail:'')+' · '+haUnit(s.unit)+' · '+s.size+' date'+(s.size>1?'s':'')),s.id===measures[0].id?esc(s.id):null)).join('')}</select></label>
+ <label class="qaSelect">Measure<select id="qaVar">${measures.map(s=>option(s.id,s.label+(s.detail?' · '+s.detail:'')+' · '+haUnit(s.unit)+' · '+s.size+' date'+(s.size>1?'s':''),measures[0].id)).join('')}</select></label>
  <div class="qaControls"><label>Panel<select id="qaGroup"></select></label><label>Statistic<select id="qaStat"></select></label></div>
  <div id="qaPlot"></div><div id="qaChartLinks" class="zline"></div><div id="qaEvidence"></div><p class="qaMeta" id="qaChartNote"></p>
  <details class="qaRawTable"><summary>All observations and sources</summary><div id="qaSeriesTable"></div></details></section>`
@@ -1554,7 +1560,7 @@ function qaBindChart(a,ms){
  function draw(){
   const rows=haLong(s,metric,group),ds=haDates(rows.flatMap(r=>r.pts));
   el('#qaCount').textContent=ds.length+' '+(ds.length===1?'date':'dates')+' · '+haRange(ds);
-  el('#qaChartLinks').innerHTML=`${s.size>1?'<button class="inline" data-hopen="'+esc(s.id)+'" data-hdate="'+esc(date)+'" data-hmetric="'+metric+'" data-hgroup="'+group+'">Full history →</button><button class="inline" data-hadd="'+esc(s.id)+'" data-hgroup="'+(group||rows[0].g)+'" data-hmetric="'+metric+'">Compare +</button>':''}<button class="inline" id="qaExport">Download CSV ↓</button>${ds.length>1?'<button class="inline" id="qaSVG">Chart ↓ SVG</button>':''}`;
+  el('#qaChartLinks').innerHTML=`${s.size>1?'<button class="inline" data-hopen="'+esc(s.id)+'" data-hdate="'+esc(date)+'" data-hmetric="'+metric+'" data-hgroup="'+group+'">Full history →</button><button class="inline" data-hadd="'+esc(s.id)+'" data-hgroup="'+(group||rows.find(row=>row.g===qaGroup(a.f))?.g||rows[0].g)+'" data-hmetric="'+metric+'">Compare +</button>':''}<button class="inline" id="qaExport">Download CSV ↓</button>${ds.length>1?'<button class="inline" id="qaSVG">Chart ↓ SVG</button>':''}`;
   el('#qaExport').onclick=()=>haExport(rows,'Survey-'+s.id);
   if(ds.length>1)el('#qaSVG').onclick=()=>haSaveFigure(el('#qaPlot'),rows,s.label,'Question-trend');
   el('#qaChartNote').textContent=(ds.length===1?'Only one survey date is available for this selection. ':'')+(!ds.includes(a.f.cycle)?'This selection has no observation for '+fmtDate(a.f.cycle)+'. ':'')+haScope(s);
@@ -1672,7 +1678,7 @@ function qaView(a){
  qaBindTimeline(a,ls,hasText);
  if(ts){
   const tables=m.tables.map(i=>TABS[rf.id][i]);
-  el('#qaRaw').onclick=()=>csvDownload(f.cycle+'-'+f.survey+'-Q'+r.num+'.csv',[['cycle','survey','question','page','title','unit','row_type',...Array.from({length:Math.max(...tables.flatMap(t=>t.rows.map(row=>row.length)))},(_,i)=>'column_'+(i+1))],...tables.flatMap(t=>t.rows.map((row,j)=>[f.cycle,f.survey,t.num,t.page,t.title,t.unit,j<t.h?'header':'data',...row]))])
+  el('#qaRaw').onclick=()=>saveSurveyTable(f.cycle+'-'+f.survey+'-Q'+r.num+'.csv',[['cycle','survey','question','page','title','unit','row_type',...Array.from({length:Math.max(...tables.flatMap(t=>t.rows.map(row=>row.length)))},(_,i)=>'column_'+(i+1))],...tables.flatMap(t=>t.rows.map((row,j)=>[f.cycle,f.survey,t.num,t.page,t.title,t.unit,j<t.h?'header':'data',...row]))])
  }
 }
 let qaBack=null;
